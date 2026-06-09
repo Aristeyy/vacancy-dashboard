@@ -13,6 +13,12 @@
 
 </div>
 
+<div align="center">
+
+![Дашборд — обзор выборки](docs/screenshot.png)
+
+</div>
+
 ---
 
 ## ✨ Что это
