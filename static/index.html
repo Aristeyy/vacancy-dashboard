@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Анализ вакансий · Категория 2</title>
+<style>
+  :root{
+    --bg:#f7f7f8; --surface:#ffffff; --border:#e3e3e8;
+    --text:#1c1c1e; --muted:#6b7280; --accent:#2563eb; --accent-soft:#eef2ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);
+       font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       font-size:14px;line-height:1.5}
+  .container{max-width:1100px;margin:0 auto;padding:0 20px}
+
+  header{background:var(--surface);border-bottom:1px solid var(--border);padding:18px 0}
+  header h1{font-size:18px;font-weight:600}
+  header .sub{font-size:13px;color:var(--muted);margin-top:2px}
+
+  .tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--border);
+        background:var(--surface)}
+  .tabs .container{display:flex;gap:4px;flex-wrap:wrap}
+  .tab{padding:12px 16px;border:none;background:none;cursor:pointer;font-size:14px;
+       color:var(--muted);border-bottom:2px solid transparent}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+
+  .section{display:none;padding:28px 0}
+  .section.active{display:block}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:28px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px}
+  .stat-label{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .stat-value{font-size:26px;font-weight:600}
+  .stat-sub{font-size:12px;color:var(--muted);margin-top:4px}
+
+  h2{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;
+     letter-spacing:.4px;margin:0 0 14px}
+
+  .bar-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:13px}
+  .bar-label{width:230px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar-track{flex:1;height:18px;background:var(--bg);border:1px solid var(--border);border-radius:4px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--accent)}
+  .bar-num{width:36px;text-align:right;color:var(--muted);flex-shrink:0}
+
+  .pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .pill{padding:7px 14px;border:1px solid var(--border);background:var(--surface);
+        border-radius:20px;cursor:pointer;font-size:13px;color:var(--text)}
+  .pill:hover{border-color:var(--accent);color:var(--accent)}
+  .pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .badge{display:inline-block;padding:2px 10px;border:1px solid var(--border);
+         border-radius:20px;font-size:12px;color:var(--muted);white-space:nowrap}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:700px){.two-col{grid-template-columns:1fr}.bar-label{width:130px}}
+
+  .vac-title{font-size:16px;font-weight:600}
+  .vac-employer{font-size:13px;color:var(--muted);margin-top:2px}
+  .req-item{padding:5px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .req-item:last-child{border-bottom:none}
+  .freq-row{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13px}
+  .freq-row .bar-track{max-width:120px}
+  .freq-num{color:var(--muted);font-size:12px;width:30px;text-align:right}
+
+  input[type=text]{flex:1;border:1px solid var(--border);border-radius:6px;
+                   padding:10px 12px;font-size:14px;font-family:inherit;color:var(--text)}
+  input[type=text]:focus{outline:none;border-color:var(--accent)}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:6px;
+       padding:10px 18px;cursor:pointer;font-size:14px}
+  .btn:hover{opacity:.9}
+  .row{display:flex;gap:10px;margin-top:10px}
+
+  .examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .example{padding:4px 10px;background:var(--accent-soft);color:var(--accent);
+           border-radius:16px;font-size:12px;cursor:pointer}
+
+  .result{border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:12px;background:var(--surface)}
+  .result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .score{font-size:20px;font-weight:600;color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{padding:3px 9px;border:1px solid var(--border);border-radius:14px;font-size:12px;color:var(--muted)}
+
+  .salary{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .salary .card{flex:1;min-width:120px;text-align:center}
+  .hist{display:flex;align-items:flex-end;gap:5px;height:70px;margin-top:8px}
+  .hist .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .hist .hbar{width:100%;background:var(--accent);border-radius:3px 3px 0 0;min-height:3px}
+  .hist .hlabel{font-size:10px;color:var(--muted)}
+
+  .note{font-size:13px;color:var(--muted);border-left:3px solid var(--border);
+        padding:8px 12px;margin-bottom:16px}
+  .muted{color:var(--muted);font-size:13px}
+  .loading{color:var(--muted);padding:24px 0}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .about div{margin:4px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>Анализ вакансий HH.ru</h1>
+    <div class="sub">Контрольная работа №2 · Вариант 1 · Категория 2 (Mobile / Embedded)</div>
+  </div>
+</header>
+
+<div class="tabs"><div class="container">
+  <button class="tab active" onclick="switchTab('overview',this)">Обзор выборки</button>
+  <button class="tab" onclick="switchTab('typical',this)">Типовая вакансия</button>
+  <button class="tab" onclick="switchTab('generalized',this)">Классы вакансий</button>
+  <button class="tab" onclick="switchTab('search',this)">Поиск по навыкам</button>
+</div></div>
+
+<!-- ОБЗОР -->
+<div id="tab-overview" class="section active"><div class="container">
+  <div class="grid" id="stats-grid"><div class="loading">Загрузка…</div></div>
+
+  <h2>Распределение по профессиям</h2>
+  <div class="card" id="dist-chart" style="margin-bottom:28px"><div class="loading">Загрузка…</div></div>
+
+  <h2>О задании</h2>
+  <div class="card about muted">
+    <div><b>Категория:</b> 2 — Mobile / Embedded-разработка</div>
+    <div><b>Профессии:</b> Mobile (iOS), Mobile (Android), Embedded</div>
+    <div><b>Источник данных:</b> hh_raw_vacancies.jsonl (hh.ru)</div>
+    <div><b>База данных:</b> SQLite (vacancies.db)</div>
+    <div><b>Бэкенд:</b> Python + Flask</div>
+    <div><b>Метрика похожести:</b> доля совпавших навыков, нормированная в [0…1]</div>
+  </div>
+</div></div>
+
+<!-- ТИПОВАЯ -->
+<div id="tab-typical" class="section"><div class="container">
+  <h2>Выберите профессию</h2>
+  <div class="pills" id="typical-profs"></div>
+  <div id="typical-content"><div class="muted">Выберите профессию выше.</div></div>
+</div></div>
+
+<!-- ОБОБЩЁННАЯ -->
+<div id="tab-generalized" class="section"><div class="container">
+  <h2>Выберите профессию</h2>
+  <div class="pills" id="gen-profs"></div>
+  <div id="gen-content"><div class="muted">Выберите профессию выше.</div></div>
+</div></div>
+
+<!-- ПОИСК -->
+<div id="tab-search" class="section"><div class="container">
+  <div class="card">
+    <h2 style="margin-bottom:6px">Навыки работника</h2>
+    <div class="muted">Перечислите через запятую или точку с запятой.</div>
+    <div class="row">
+      <input type="text" id="skills-input" placeholder="swift, uikit, git, rest api…">
+      <button class="btn" onclick="doSearch()">Найти</button>
+    </div>
+    <div class="examples">
+      <span class="example" onclick="setExample('swift, uikit, swiftui, git')">Swift / iOS</span>
+      <span class="example" onclick="setExample('kotlin, jetpack compose, coroutines, mvvm')">Kotlin / Android</span>
+      <span class="example" onclick="setExample('c++, stm32, rtos, uart')">Embedded C++</span>
+      <span class="example" onclick="setExample('flutter, dart, rest api')">Flutter</span>
+    </div>
+  </div>
+  <div id="search-results" style="margin-top:16px"><div class="muted">Введите навыки и нажмите «Найти».</div></div>
+</div></div>
+
+<script>
+const api = url => fetch(url).then(r => r.json());
+const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const fmtMoney = (v, cur) => v ? v.toLocaleString('ru-RU') + ' ' + (cur || '₽') : '—';
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'overview') loadOverview();
+  if (name === 'typical') loadProfButtons('typical-profs', loadTypical);
+  if (name === 'generalized') loadProfButtons('gen-profs', loadGeneralized);
+}
+
+async function loadOverview() {
+  const d = await api('/api/overview');
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="card"><div class="stat-label">Всего записей</div><div class="stat-value">${d.total_records}</div><div class="stat-sub">в выборке</div></div>
+    <div class="card"><div class="stat-label">Доступных</div><div class="stat-value">${d.ok_records}</div><div class="stat-sub">status: ok</div></div>
+    <div class="card"><div class="stat-label">По категории</div><div class="stat-value">${d.category_records}</div><div class="stat-sub">${esc(d.category_name)}</div></div>
+    <div class="card"><div class="stat-label">Профессий</div><div class="stat-value">${d.professions.length}</div><div class="stat-sub">в категории 2</div></div>`;
+
+  const byProf = d.by_profession;
+  const max = Math.max(1, ...Object.values(byProf));
+  document.getElementById('dist-chart').innerHTML = Object.entries(byProf).map(([p, c]) => `
+    <div class="bar-row">
+      <div class="bar-label">${esc(p)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(c / max * 100).toFixed(0)}%"></div></div>
+      <div class="bar-num">${c}</div>
+    </div>`).join('') || '<div class="muted">Нет данных.</div>';
+}
+
+async function loadProfButtons(containerId, callback) {
+  const profs = await api('/api/professions');
+  document.getElementById(containerId).innerHTML = profs.map(p =>
+    `<button class="pill" onclick="${callback.name}('${esc(p)}', this)">${esc(p)}</button>`
+  ).join('') || '<div class="muted">Профессии не найдены.</div>';
+}
+
+function setActivePill(container, btn) {
+  document.querySelectorAll(`#${container} .pill`).forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+async function loadTypical(prof, btn) {
+  setActivePill('typical-profs', btn);
+  const el = document.getElementById('typical-content');
+  el.innerHTML = '<div class="loading">Загрузка…</div>';
+  const [d, sal] = await Promise.all([
+    api('/api/typical_vacancy?profession=' + encodeURIComponent(prof)),
+    api('/api/salary?profession=' + encodeURIComponent(prof)),
+  ]);
+
+  // Вилка доходов
+  let hist = '';
+  if (sal.distribution && sal.distribution.length) {
+    const maxC = Math.max(...sal.distribution.map(b => b.count));
+    hist = '<div class="hist">' + sal.distribution.map(b => {
+      const h = Math.max(3, Math.round(b.count / maxC * 60));
+      return `<div class="col"><div class="hbar" style="height:${h}px"></div><div class="hlabel">${(b.from / 1000).toFixed(0)}к</div></div>`;
+    }).join('') + '</div>';
+  }
+  const salaryBlock = sal.found > 0 ? `
+    <h2>Вилка доходов — ${esc(prof)}</h2>
+    <div class="salary">
+      <div class="card"><div class="stat-label">Минимум</div><div class="stat-value">${fmtMoney(sal.min, sal.currency)}</div></div>
+      <div class="card"><div class="stat-label">Медиана</div><div class="stat-value">${fmtMoney(sal.median, sal.currency)}</div></div>
+      <div class="card"><div class="stat-label">Максимум</div><div class="stat-value">${fmtMoney(sal.max, sal.currency)}</div></div>
+      <div class="card"><div class="stat-label">Вакансий с ЗП</div><div class="stat-value">${sal.found}</div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">${hist}</div>`
+    : '<div class="note">Зарплата не указана в вакансиях этой профессии.</div>';
+
+  el.innerHTML = salaryBlock + `
+    <div class="note">Типовая вакансия — первая найденная в выборке для профессии «${esc(prof)}».</div>
+    <div class="card">
+      <div class="result-head">
+        <div><div class="vac-title">${esc(d.name)}</div><div class="vac-employer">${esc(d.employer)}</div></div>
+        <span class="badge">${esc(prof)}</span>
+      </div>
+      <div class="two-col" style="margin-top:14px">
+        <div><h2>Требования</h2>${listOr(d.requirements)}</div>
+        <div><h2>Условия работы</h2>${listOr(d.conditions)}</div>
+      </div>
+      ${d.url ? `<div style="margin-top:14px"><a href="${esc(d.url)}" target="_blank">Открыть на hh.ru →</a></div>` : ''}
+    </div>`;
+}
+
+function listOr(items) {
+  if (!items || !items.length) return '<div class="muted">Не указаны.</div>';
+  return items.map(x => `<div class="req-item">${esc(x)}</div>`).join('');
+}
+
+async function loadGeneralized(prof, btn) {
+  setActivePill('gen-profs', btn);
+  const el = document.getElementById('gen-content');
+  el.innerHTML = '<div class="loading">Загрузка…</div>';
+  const d = await api('/api/generalized_vacancy?profession=' + encodeURIComponent(prof));
+  const maxR = d.requirements[0]?.count || 1;
+  const maxC = d.conditions[0]?.count || 1;
+  const freq = (items, max) => items.map(x => `
+    <div class="freq-row">
+      <div style="flex:1">${esc(x.text)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(x.count / max * 100).toFixed(0)}%"></div></div>
+      <div class="freq-num">${x.count}×</div>
+    </div>`).join('') || '<div class="muted">Нет данных.</div>';
+
+  el.innerHTML = `
+    <div class="note">Обобщённый портрет профессии «${esc(prof)}»: требования и условия отсортированы по частоте встречаемости.</div>
+    <div class="two-col">
+      <div class="card"><h2>Типовые требования</h2>${freq(d.requirements, maxR)}</div>
+      <div class="card"><h2>Типовые условия</h2>${freq(d.conditions, maxC)}</div>
+    </div>`;
+}
+
+function setExample(text) { document.getElementById('skills-input').value = text; }
+
+async function doSearch() {
+  const skills = document.getElementById('skills-input').value.trim();
+  if (!skills) return;
+  const el = document.getElementById('search-results');
+  el.innerHTML = '<div class="loading">Поиск…</div>';
+  const results = await api('/api/search?skills=' + encodeURIComponent(skills));
+  if (!results.length) { el.innerHTML = '<div class="muted">Ничего не найдено.</div>'; return; }
+  el.innerHTML = '<h2>Топ-5 похожих вакансий</h2>' + results.map((r, i) => `
+    <div class="result">
+      <div class="result-head">
+        <div><div class="vac-title">#${i + 1} ${esc(r.name)}</div><div class="vac-employer">${esc(r.employer)} · ${esc(r.profession)}</div></div>
+        <div style="text-align:right"><div class="score">${(r.score * 100).toFixed(0)}%</div><div class="muted">похожесть</div></div>
+      </div>
+      <div class="bar-track" style="margin-top:10px"><div class="bar-fill" style="width:${(r.score * 100).toFixed(0)}%"></div></div>
+      <div class="chips">${(r.requirements || []).slice(0, 6).map(q => `<span class="chip">${esc(q)}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+document.getElementById('skills-input').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+
+loadOverview();
+</script>
+</body>
+</html>

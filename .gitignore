@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+vacancies.db
+.coverage
+htmlcov/
+hh_raw_vacancies.jsonl
+.pytest_cache/
