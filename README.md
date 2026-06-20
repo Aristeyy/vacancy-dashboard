@@ -10,6 +10,7 @@
 [![SQLite](https://img.shields.io/badge/SQLite-built--in-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)](https://docs.pytest.org/)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 </div>
 
@@ -105,14 +106,21 @@ vacancy_dashboard/
 ├── tests/             # тесты (pytest)
 ├── requirements.txt
 ├── Dockerfile
-└── docker-compose.yml
+├── docker-compose.yml
+└── LICENSE
 ```
 
 ## ✅ Тесты
 
+53 теста в 10 классах: разбор HTML и зарплат, детекция профессий, метрика похожести и все API-маршруты.
+
 ```bash
 python -m pytest tests/ -v --cov=. --cov-report=term-missing
 ```
+
+## 📄 Лицензия
+
+[MIT](LICENSE)
 
 ---
 
